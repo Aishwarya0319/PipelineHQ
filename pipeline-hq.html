@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pipeline HQ</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy:#080F1C; --navy2:#0F1A2E; --panel:#1C2B42; --panel2:#223252;
+  --border:rgba(255,255,255,0.11); --border2:rgba(255,255,255,0.22);
+  --teal:#2DD4BF; --teal-dim:rgba(45,212,191,0.12);
+  --text1:#FFFFFF; --text2:#CBD5E1; --text3:#94A3B8;
+  --radius:10px; --radius-lg:14px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:14px}
+body{background:var(--navy);color:var(--text1);font-family:'Inter',sans-serif;min-height:100vh;-webkit-font-smoothing:antialiased}
+
+/* LOGIN */
+#loginScreen{position:fixed;inset:0;background:var(--navy);display:flex;align-items:center;justify-content:center;z-index:999}
+.login-box{background:var(--navy2);border:1px solid var(--border2);border-radius:18px;padding:40px 36px;width:360px;text-align:center}
+.login-logo{font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:22px;color:var(--teal);margin-bottom:6px;display:flex;align-items:center;justify-content:center;gap:8px}
+.login-logo svg{width:24px;height:24px}
+.login-sub{font-size:13px;color:var(--text3);margin-bottom:28px}
+.login-label{font-size:11px;color:var(--text3);text-align:left;margin-bottom:5px;text-transform:uppercase;letter-spacing:.5px;font-weight:500}
+.login-input{width:100%;padding:10px 14px;background:var(--panel);border:1px solid var(--border2);border-radius:10px;color:var(--text1);font-size:14px;font-family:'Inter',sans-serif;outline:none;margin-bottom:14px;transition:border-color .2s}
+.login-input:focus{border-color:var(--teal)}
+.login-btn{width:100%;padding:11px;background:var(--teal);color:#080F1C;font-size:14px;font-weight:700;font-family:'Plus Jakarta Sans',sans-serif;border:none;border-radius:10px;cursor:pointer;transition:opacity .15s}
+.login-btn:hover{opacity:.88}
+.login-err{font-size:12px;color:#FF7B7B;margin-top:10px;min-height:18px}
+.login-users{margin-top:22px;border-top:1px solid var(--border);padding-top:18px;text-align:left}
+.login-users-title{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;font-weight:500;margin-bottom:10px}
+.login-user-chip{display:inline-flex;align-items:center;gap:7px;background:var(--panel);border:1px solid var(--border);border-radius:100px;padding:5px 12px 5px 8px;font-size:12px;color:var(--text2);cursor:pointer;margin:3px;transition:all .15s}
+.login-user-chip:hover{border-color:var(--teal);color:var(--teal)}
+.user-avatar-sm{width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:#080F1C}
+.pin-reveal{background:var(--panel);border:1px solid rgba(45,212,191,.4);border-radius:12px;padding:18px;margin-top:16px}
+.pin-reveal-title{font-size:12px;color:var(--text3);margin-bottom:8px}
+.pin-code{font-family:'Plus Jakarta Sans',sans-serif;font-size:32px;font-weight:800;letter-spacing:8px;color:var(--teal)}
+.pin-reveal-warn{font-size:11px;color:#F5A623;margin-top:8px}
+
+/* HEADER */
+.header{background:var(--navy2);border-bottom:1px solid var(--border);padding:0 24px;display:flex;align-items:center;gap:16px;height:56px;position:sticky;top:0;z-index:100}
+.logo{font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:18px;color:var(--teal);letter-spacing:-.5px;display:flex;align-items:center;gap:8px}
+.logo svg{width:22px;height:22px}
+.header-center{flex:1;display:flex;align-items:center;justify-content:center}
+.week-nav{display:flex;align-items:center;background:var(--panel);border:1px solid var(--border2);border-radius:var(--radius);overflow:hidden}
+.week-nav button{background:none;border:none;color:var(--text2);cursor:pointer;padding:7px 14px;font-size:16px;transition:all .15s;display:flex;align-items:center}
+.week-nav button:hover{background:var(--panel2);color:var(--teal)}
+.week-label{padding:6px 16px;font-size:13px;font-weight:500;color:#E0EAFF;border-left:1px solid var(--border);border-right:1px solid var(--border);white-space:nowrap}
+.today-btn{background:var(--teal-dim);border:1px solid rgba(45,212,191,.3);color:var(--teal);font-size:12px;font-weight:500;padding:6px 14px;border-radius:var(--radius);cursor:pointer;font-family:'Inter',sans-serif;transition:all .15s;margin-left:8px}
+.today-btn:hover{background:rgba(45,212,191,.2)}
+.header-right{display:flex;align-items:center;gap:10px}
+.user-switcher{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--border2);border-radius:100px;padding:4px 12px 4px 6px;cursor:pointer;transition:all .15s}
+.user-switcher:hover{border-color:var(--teal)}
+.user-avatar{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#080F1C;flex-shrink:0}
+.user-name-hdr{font-size:12px;font-weight:500;color:var(--text2)}
+.user-role-badge{font-size:10px;padding:2px 7px;border-radius:100px;background:rgba(45,212,191,.15);color:var(--teal);font-weight:500;border:1px solid rgba(45,212,191,.25)}
+
+/* READ-ONLY BANNER */
+#viewingBanner{display:none;position:sticky;top:56px;z-index:90;background:#1A1200;border-bottom:1px solid rgba(245,166,35,.3);padding:8px 24px;align-items:center;gap:12px}
+.viewing-banner-avatar{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#080F1C;flex-shrink:0}
+.viewing-banner-text{font-size:13px;color:#F5C842;flex:1}
+.viewing-banner-text strong{font-weight:600}
+.banner-back-btn{background:rgba(245,166,35,.15);border:1px solid rgba(245,166,35,.35);color:#F5C842;font-size:12px;font-weight:600;padding:5px 14px;border-radius:100px;cursor:pointer;font-family:'Inter',sans-serif;transition:all .15s;white-space:nowrap}
+.banner-back-btn:hover{background:rgba(245,166,35,.25)}
+
+/* SIDEBAR */
+.users-sidebar{position:fixed;right:16px;top:72px;background:var(--navy2);border:1px solid var(--border2);border-radius:12px;padding:12px;width:172px;z-index:50}
+.users-sidebar-title{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;font-weight:500;margin-bottom:8px}
+.user-row{display:flex;align-items:center;gap:8px;padding:6px 8px;cursor:pointer;transition:all .15s;border-radius:8px;border:1px solid transparent}
+.user-row:hover{background:var(--panel);border-color:var(--border)}
+.user-row.viewing-self{cursor:default}
+.user-row.viewing-other{border-color:rgba(245,166,35,.4);background:rgba(245,166,35,.06)}
+.user-row-info{flex:1;min-width:0}
+.user-row-name{font-size:12px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user-row-sub{font-size:10px;margin-top:1px}
+.user-row-sub.you{color:var(--teal)}
+.user-row-sub.viewing{color:#F5A623}
+.user-row-subs-badge{font-size:10px;color:#7A95B8;white-space:nowrap}
+.user-dot{width:6px;height:6px;border-radius:50%;background:var(--teal);flex-shrink:0}
+.sidebar-divider{height:1px;background:var(--border);margin:8px 0}
+
+/* MAIN */
+.main{padding:20px 16px 40px}
+.summary-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.summary-card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:10px 14px}
+.summary-card-label{font-size:10px;color:#7A95B8;text-transform:uppercase;letter-spacing:.5px;font-weight:500}
+.summary-card-val{font-size:20px;font-weight:700;font-family:'Plus Jakarta Sans',sans-serif;color:#FFFFFF;margin-top:2px}
+.summary-card-sub{font-size:11px;color:#7A95B8;margin-top:1px}
+.summary-card.highlight .summary-card-val{color:var(--teal)}
+
+/* READONLY overlay on summary */
+.summary-viewing-tag{display:inline-flex;align-items:center;gap:6px;background:rgba(245,166,35,.1);border:1px solid rgba(245,166,35,.3);border-radius:8px;padding:6px 14px;margin-bottom:12px;font-size:12px;color:#F5C842}
+.summary-viewing-tag strong{font-weight:600}
+
+.week-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+
+/* DAY COL */
+.day-col{background:var(--navy2);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;display:flex;flex-direction:column}
+.day-col.is-today{border-color:rgba(45,212,191,.45);box-shadow:0 0 0 1px rgba(45,212,191,.12)}
+.day-col.is-future{opacity:.45}
+.day-header{padding:11px 13px 10px;border-bottom:1px solid var(--border);background:var(--panel)}
+.day-name{font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:15px;color:#FFF;display:flex;align-items:center;gap:7px}
+.today-chip{font-size:9px;font-weight:700;padding:2px 7px;border-radius:100px;background:var(--teal);color:#080F1C;letter-spacing:.4px}
+.day-date{font-size:11px;color:#7A95B8;margin-top:2px}
+.day-meta{display:flex;align-items:center;gap:8px;margin-top:7px}
+.day-tasks-count{font-size:11px;color:#94B4D4}
+.day-subs-count{font-size:11px;color:#94B4D4}
+.day-progress-bar{flex:1;height:3px;background:var(--border);border-radius:2px;overflow:hidden}
+.day-progress-fill{height:100%;background:var(--teal);border-radius:2px;transition:width .4s}
+.day-pct{font-size:11px;color:var(--teal);font-weight:500;min-width:28px;text-align:right}
+
+/* BLOCK */
+.block{border-bottom:1px solid var(--border)}
+.block:last-child{border-bottom:none}
+.block-header{display:flex;align-items:center;gap:9px;padding:9px 13px;cursor:pointer;user-select:none;transition:background .15s}
+.block-header:hover{background:rgba(255,255,255,.025)}
+.block-stripe{width:4px;height:32px;border-radius:2px;flex-shrink:0}
+.block-info{flex:1;min-width:0}
+.block-time{font-size:10px;color:#7A95B8;font-weight:500;text-transform:uppercase;letter-spacing:.4px}
+.block-name{font-size:12px;font-weight:600;color:#E8F0FB;margin-top:1px}
+.block-badge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:100px}
+.block-chevron{font-size:9px;color:var(--text3);transition:transform .2s;margin-left:2px}
+.block-chevron.open{transform:rotate(180deg)}
+.block-tasks{padding:4px 13px 10px;display:none}
+.block-tasks.open{display:block}
+
+/* TASKS */
+.task-item{display:flex;align-items:flex-start;gap:9px;padding:5px 0}
+.task-item input[type=checkbox]{width:15px;height:15px;border-radius:4px;border:1.5px solid rgba(255,255,255,.2);background:transparent;appearance:none;-webkit-appearance:none;cursor:pointer;flex-shrink:0;margin-top:1px;transition:all .15s;position:relative;--cb-color:#2DD4BF}
+.task-item input[type=checkbox]:checked{background:var(--cb-color);border-color:var(--cb-color)}
+.task-item input[type=checkbox]:checked::after{content:'';position:absolute;left:3px;top:0;width:5px;height:9px;border:2px solid #080F1C;border-top:none;border-left:none;transform:rotate(45deg)}
+.task-item input[type=checkbox]:disabled{opacity:.45;cursor:not-allowed}
+.task-item label{font-size:12px;color:#C8D8EE;line-height:1.5;cursor:pointer;transition:all .2s}
+.task-item input:checked ~ label{text-decoration:line-through;color:#4A6080}
+.readonly-mode .task-item label{cursor:default;color:#8AA0BC}
+
+/* SUBMISSION */
+.sub-wrap{padding:8px 13px 12px}
+.sub-header-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.sub-header-label{font-size:10px;font-weight:700;color:#7A95B8;text-transform:uppercase;letter-spacing:.8px}
+.sub-yn-toggle{display:flex;border-radius:100px;border:1px solid var(--border2);overflow:hidden}
+.sub-yn-btn{padding:4px 14px;font-size:12px;font-weight:700;border:none;cursor:pointer;font-family:'Inter',sans-serif;background:transparent;color:var(--text3);transition:all .15s}
+.sub-yn-btn.yes.active{background:var(--teal);color:#080F1C}
+.sub-yn-btn.no.active{background:var(--panel2);color:var(--text2)}
+.sub-yn-btn:disabled{cursor:not-allowed;opacity:.6}
+
+.sub-card{background:var(--panel);border:1px solid var(--border2);border-radius:10px;padding:12px;margin-bottom:8px}
+.sub-card-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.sub-followup{font-size:12px;color:var(--text3);display:flex;align-items:center;gap:5px}
+.sub-followup svg{width:13px;height:13px;stroke:#F5A623}
+.sub-trash{background:none;border:none;cursor:pointer;color:#4A6080;padding:3px;transition:color .15s;display:flex;align-items:center}
+.sub-trash:hover{color:#FF7B7B}
+.sub-trash:disabled{opacity:.3;cursor:not-allowed}
+.sub-trash svg{width:15px;height:15px}
+.sub-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:7px}
+.sub-field{background:var(--navy2);border:1px solid var(--border);border-radius:7px;padding:8px 10px;font-size:12px;color:var(--text1);font-family:'Inter',sans-serif;outline:none;width:100%;transition:border-color .15s}
+.sub-field:focus{border-color:rgba(45,212,191,.5)}
+.sub-field::placeholder{color:#3A5070}
+.sub-field:read-only{color:#5A7090;cursor:default;background:rgba(255,255,255,.02)}
+.sub-field:read-only:focus{border-color:var(--border)}
+.sub-status-wrap{position:relative}
+.sub-status-select{width:100%;background:var(--navy2);border:1px solid var(--border2);border-radius:7px;padding:8px 28px 8px 10px;font-size:12px;color:var(--text1);font-family:'Inter',sans-serif;appearance:none;-webkit-appearance:none;cursor:pointer;outline:none;transition:border-color .15s}
+.sub-status-select:focus{border-color:rgba(45,212,191,.5)}
+.sub-status-select:disabled{color:#5A7090;cursor:default;opacity:.7}
+.sub-status-arrow{position:absolute;right:8px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--text3);font-size:11px}
+.sub-stage-row{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:8px;padding-top:8px;border-top:1px solid var(--border)}
+.stage-label{font-size:10px;color:#7A95B8;font-weight:600;text-transform:uppercase;letter-spacing:.4px;margin-right:2px;white-space:nowrap}
+.stage-pill{padding:4px 10px;border-radius:100px;border:1px solid var(--border2);font-size:11px;color:var(--text3);cursor:pointer;transition:all .15s;font-family:'Inter',sans-serif;background:transparent;white-space:nowrap}
+.stage-pill.active{background:var(--teal);color:#080F1C;border-color:var(--teal);font-weight:600}
+.stage-pill:disabled{cursor:not-allowed;opacity:.6}
+.stage-pill:not(:disabled):hover{border-color:var(--teal);color:var(--teal)}
+.add-sub-btn{width:100%;padding:9px;background:transparent;border:1.5px dashed rgba(255,255,255,.15);border-radius:8px;color:var(--text3);font-size:12px;font-family:'Inter',sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;transition:all .15s;margin-top:4px}
+.add-sub-btn:hover{border-color:var(--teal);color:var(--teal)}
+.add-sub-btn svg{width:14px;height:14px}
+.add-sub-btn:disabled{opacity:.35;cursor:not-allowed;pointer-events:none}
+
+/* no-data state for other users */
+.no-data-state{padding:20px 13px;text-align:center;color:#3A5070;font-size:12px}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginScreen">
+  <div class="login-box">
+    <div class="login-logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      Pipeline HQ
+    </div>
+    <div class="login-sub">Weekly Marketing Tracker</div>
+    <div id="loginStep1">
+      <div class="login-label">Your name</div>
+      <input class="login-input" id="loginName" placeholder="e.g. Priya" autocomplete="off">
+      <div id="loginPinRow" style="display:none">
+        <div class="login-label">Your PIN</div>
+        <input class="login-input" id="loginPin" placeholder="Enter 4-digit PIN" maxlength="4" inputmode="numeric" type="password">
+      </div>
+      <button class="login-btn" id="loginBtn">Continue</button>
+      <div class="login-err" id="loginErr"></div>
+      <div id="pinRevealBox" style="display:none" class="pin-reveal">
+        <div class="pin-reveal-title">Your PIN — save this somewhere safe!</div>
+        <div class="pin-code" id="pinRevealCode"></div>
+        <div class="pin-reveal-warn">⚠ You won't see this again. Write it down.</div>
+        <button class="login-btn" style="margin-top:16px;font-size:13px" id="pinConfirmBtn">Got it, take me in →</button>
+      </div>
+    </div>
+    <div class="login-users" id="existingUsersWrap" style="display:none">
+      <div class="login-users-title">Switch profile</div>
+      <div id="existingUsersList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" style="display:none">
+  <header class="header">
+    <div class="logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      Pipeline HQ
+    </div>
+    <div class="header-center">
+      <div class="week-nav">
+        <button id="prevWeek">&#8592;</button>
+        <div class="week-label" id="weekLabel"></div>
+        <button id="nextWeek">&#8594;</button>
+      </div>
+      <button class="today-btn" id="todayBtn">Today</button>
+    </div>
+    <div class="header-right">
+      <div class="user-switcher" id="userSwitcherBtn">
+        <div class="user-avatar" id="headerAvatar"></div>
+        <div class="user-name-hdr" id="headerName"></div>
+        <div class="user-role-badge">You</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- VIEWING BANNER -->
+  <div id="viewingBanner" style="display:none">
+    <div class="viewing-banner-avatar" id="bannerAvatar"></div>
+    <div class="viewing-banner-text" id="bannerText"></div>
+    <button class="banner-back-btn" id="bannerBackBtn">← Back to my profile</button>
+  </div>
+
+  <!-- SIDEBAR -->
+  <div class="users-sidebar" id="usersSidebar">
+    <div class="users-sidebar-title">Who's tracking</div>
+    <div id="userSidebarList"></div>
+  </div>
+
+  <main class="main" style="padding-right:200px">
+    <div id="viewingTag" style="display:none" class="summary-viewing-tag"></div>
+    <div class="summary-bar" id="summaryBar"></div>
+    <div class="week-grid" id="weekGrid"></div>
+  </main>
+</div>
+
+<script>
+const BLOCKS=[
+  {id:'A',time:'4:00 – 5:00 AM',name:'Early Prep',color:'#F5A623',badgeBg:'rgba(245,166,35,0.18)',badgeColor:'#F5C842',tasks:['Update resume with edits','Send out applications','LinkedIn activity','Note new tools / technologies','Keep updated resume ready for 7 AM']},
+  {id:'B',time:'7:00 – 8:00 AM',name:'Morning Push',color:'#5B9CF6',badgeBg:'rgba(91,156,246,0.18)',badgeColor:'#7EB3FF',tasks:['Upload edited resume','Reach out to new LinkedIn connections','Check LinkedIn job posts in feeds']},
+  {id:'C',time:'8:00 AM – 4:00 PM',name:'General Marketing',color:'#00C9A7',badgeBg:'rgba(0,201,167,0.15)',badgeColor:'#00DDB8',tasks:['LinkedIn reachouts (messages, posts, mails)','Send emails','Dice applications','Monster applications','LinkedIn applications'],hasSubmission:true},
+  {id:'D',time:'6:00 – 7:00 PM',name:'After-Marketing',color:'#B57BFF',badgeBg:'rgba(181,123,255,0.15)',badgeColor:'#C99BFF',tasks:['Update resume with a trending tool / tech','Learn about that trending topic','Apply for new job postings','Gatnix practice']}
+];
+const DAYS=['Mon','Tue','Wed','Thu','Fri'];
+const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const AVATAR_COLORS=['#00C9A7','#5B9CF6','#F5A623','#B57BFF','#FF7B7B','#F5C842','#2DD4BF','#FB923C'];
+const STAGES=['None','Screening','L1','L2','Client','Offer'];
+const STATUS_OPTIONS=['Pending','Submitted','Rejected','Hold','Hired'];
+
+let currentUser=null;   // logged-in user
+let viewingUser=null;   // null = viewing self, string = viewing someone else (read-only)
+let currentMonday=getMonday(new Date());
+
+// ── UTILS ──
+function getAllUsers(){try{return JSON.parse(localStorage.getItem('phq_users'))||{};}catch{return{}}}
+function saveAllUsers(u){localStorage.setItem('phq_users',JSON.stringify(u))}
+function generatePin(){return String(Math.floor(1000+Math.random()*9000))}
+function avatarColor(name){let h=0;for(let c of name)h=(h*31+c.charCodeAt(0))%AVATAR_COLORS.length;return AVATAR_COLORS[h]}
+function initials(name){return name.slice(0,2).toUpperCase()}
+function getMonday(d){const dt=new Date(d);const day=dt.getDay();const diff=day===0?-6:1-day;dt.setDate(dt.getDate()+diff);dt.setHours(0,0,0,0);return dt}
+function addDays(d,n){const dt=new Date(d);dt.setDate(dt.getDate()+n);return dt}
+function weekKey(monday,user){return`phq_${user}_${monday.getFullYear()}_${monday.getMonth()}_${monday.getDate()}`}
+function loadWeek(monday,user){try{return JSON.parse(localStorage.getItem(weekKey(monday,user)))||{};}catch{return{}}}
+function saveWeek(monday,user,data){localStorage.setItem(weekKey(monday,user),JSON.stringify(data))}
+function checkKey(d,b,t){return`${d}_${b}_${t}`}
+function dayKey(d){return`d${d}`}
+function isToday(date){const t=new Date();return date.getDate()===t.getDate()&&date.getMonth()===t.getMonth()&&date.getFullYear()===t.getFullYear()}
+function isFuture(date){const t=new Date();t.setHours(0,0,0,0);return date>t}
+function formatWeekLabel(monday){const fri=addDays(monday,4);return`${MONTHS[monday.getMonth()]} ${monday.getDate()} – ${MONTHS[fri.getMonth()]} ${fri.getDate()}, ${fri.getFullYear()}`}
+function followupText(createdAt){if(!createdAt)return'24h to follow-up';const diff=86400000-(Date.now()-createdAt);if(diff<=0)return'⚠ Follow up now!';const h=Math.floor(diff/3600000);const m=Math.floor((diff%3600000)/60000);return`${h}h ${m}m to follow-up`}
+
+function activeUser(){return viewingUser||currentUser.name}
+function isReadOnly(){return viewingUser!==null}
+
+function getUserStats(userName,monday){
+  const data=loadWeek(monday,userName);
+  let done=0,total=0,subs=0;
+  for(let d=0;d<5;d++){
+    BLOCKS.forEach(b=>b.tasks.forEach((_,ti)=>{total++;if(data[checkKey(d,b.id,ti)])done++;}));
+    const dk=dayKey(d);if(data[dk+'_sub']==='yes')subs+=(data[dk+'_subrows']||[]).length;
+  }
+  return{done,total,subs,pct:total?Math.round((done/total)*100):0};
+}
+
+// ── LOGIN ──
+function setupLogin(){
+  const users=getAllUsers();
+  const existing=Object.keys(users);
+  if(existing.length>0){
+    const wrap=document.getElementById('existingUsersWrap');
+    const list=document.getElementById('existingUsersList');
+    wrap.style.display='block';list.innerHTML='';
+    existing.forEach(name=>{
+      const chip=document.createElement('div');chip.className='login-user-chip';
+      const col=avatarColor(name);
+      chip.innerHTML=`<div class="user-avatar-sm" style="background:${col}">${initials(name)}</div>${name}`;
+      chip.onclick=()=>{document.getElementById('loginName').value=name;showPinRow();document.getElementById('loginPin').focus();};
+      list.appendChild(chip);
+    });
+  }
+  document.getElementById('loginName').addEventListener('input',()=>{
+    const name=document.getElementById('loginName').value.trim();
+    const users=getAllUsers();
+    if(users[name])showPinRow();else hidePinRow();
+    document.getElementById('loginErr').textContent='';
+  });
+  document.getElementById('loginBtn').addEventListener('click',handleLogin);
+  document.getElementById('loginName').addEventListener('keydown',e=>{if(e.key==='Enter')handleLogin()});
+  document.getElementById('loginPin').addEventListener('keydown',e=>{if(e.key==='Enter')handleLogin()});
+}
+function showPinRow(){document.getElementById('loginPinRow').style.display='block';document.getElementById('loginBtn').textContent='Sign in'}
+function hidePinRow(){document.getElementById('loginPinRow').style.display='none';document.getElementById('loginBtn').textContent='Continue'}
+function handleLogin(){
+  const name=document.getElementById('loginName').value.trim();
+  if(!name){document.getElementById('loginErr').textContent='Please enter your name.';return}
+  const users=getAllUsers();
+  if(users[name]){
+    const pin=document.getElementById('loginPin').value.trim();
+    if(!pin){document.getElementById('loginErr').textContent='Enter your PIN.';return}
+    if(pin!==users[name].pin){document.getElementById('loginErr').textContent='Wrong PIN. Try again.';return}
+    loginSuccess({name,pin:users[name].pin,color:users[name].color});
+  }else{
+    const pin=generatePin();const color=avatarColor(name);
+    users[name]={pin,color};saveAllUsers(users);
+    document.getElementById('loginBtn').style.display='none';
+    document.getElementById('loginPinRow').style.display='none';
+    document.getElementById('loginErr').textContent='';
+    document.getElementById('pinRevealCode').textContent=pin;
+    document.getElementById('pinRevealBox').style.display='block';
+    document.getElementById('pinConfirmBtn').onclick=()=>loginSuccess({name,pin,color});
+  }
+}
+function loginSuccess(user){
+  currentUser=user;viewingUser=null;
+  document.getElementById('loginScreen').style.display='none';
+  document.getElementById('app').style.display='block';
+  setupHeader();render();
+}
+function switchUser(){
+  currentUser=null;viewingUser=null;
+  document.getElementById('app').style.display='none';
+  document.getElementById('loginScreen').style.display='flex';
+  document.getElementById('loginName').value='';
+  document.getElementById('loginPin').value='';
+  document.getElementById('loginErr').textContent='';
+  document.getElementById('loginBtn').textContent='Continue';
+  document.getElementById('loginBtn').style.display='block';
+  document.getElementById('pinRevealBox').style.display='none';
+  hidePinRow();setupLogin();
+}
+
+function viewOtherUser(name){
+  if(name===currentUser.name){backToSelf();return}
+  viewingUser=name;
+  renderBanner();renderSidebar();renderSummary();renderGrid();
+}
+function backToSelf(){
+  viewingUser=null;
+  renderBanner();renderSidebar();renderSummary();renderGrid();
+}
+
+// ── HEADER ──
+function setupHeader(){
+  document.getElementById('headerAvatar').style.background=currentUser.color;
+  document.getElementById('headerAvatar').textContent=initials(currentUser.name);
+  document.getElementById('headerName').textContent=currentUser.name;
+  document.getElementById('userSwitcherBtn').onclick=switchUser;
+  document.getElementById('prevWeek').onclick=()=>{currentMonday=addDays(currentMonday,-7);render()};
+  document.getElementById('nextWeek').onclick=()=>{currentMonday=addDays(currentMonday,7);render()};
+  document.getElementById('todayBtn').onclick=()=>{currentMonday=getMonday(new Date());render()};
+  document.getElementById('bannerBackBtn').onclick=backToSelf;
+}
+
+// ── RENDER ──
+function render(){
+  document.getElementById('weekLabel').textContent=formatWeekLabel(currentMonday);
+  renderBanner();renderSidebar();renderSummary();renderGrid();
+}
+
+function renderBanner(){
+  const banner=document.getElementById('viewingBanner');
+  const tag=document.getElementById('viewingTag');
+  if(isReadOnly()){
+    const col=avatarColor(viewingUser);
+    banner.style.display='flex';
+    document.getElementById('bannerAvatar').style.background=col;
+    document.getElementById('bannerAvatar').textContent=initials(viewingUser);
+    document.getElementById('bannerText').innerHTML=`Viewing <strong>${viewingUser}'s</strong> profile — read only. You cannot make any changes.`;
+    tag.style.display='flex';
+    tag.innerHTML=`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> Viewing <strong style="margin:0 3px">${viewingUser}</strong>'s tracker — read only`;
+  }else{
+    banner.style.display='none';
+    tag.style.display='none';
+  }
+}
+
+function renderSidebar(){
+  const users=getAllUsers();const names=Object.keys(users);
+  const list=document.getElementById('userSidebarList');list.innerHTML='';
+  if(names.length===0)return;
+  // current user first
+  const sorted=[currentUser.name,...names.filter(n=>n!==currentUser.name)];
+  sorted.forEach(name=>{
+    const isMe=name===currentUser.name;
+    const isViewing=viewingUser===name;
+    const col=users[name]?users[name].color:avatarColor(name);
+    const stats=getUserStats(name,currentMonday);
+    const row=document.createElement('div');
+    row.className='user-row'+(isMe&&!viewingUser?' viewing-self':isViewing?' viewing-other':'');
+    row.innerHTML=`
+      <div class="user-avatar" style="background:${col};width:26px;height:26px;font-size:10px;flex-shrink:0">${initials(name)}</div>
+      <div class="user-row-info">
+        <div class="user-row-name">${name}</div>
+        <div class="user-row-sub ${isMe&&!viewingUser?'you':isViewing?'viewing':''}">${isMe&&!viewingUser?'You (active)':isViewing?'Viewing…':''}</div>
+      </div>
+      <div class="user-row-subs-badge">${stats.subs} sub${stats.subs!==1?'s':''}</div>
+    `;
+    if(!isMe||viewingUser)row.onclick=()=>viewOtherUser(name);
+    else row.style.cursor='default';
+    list.appendChild(row);
+    if(isMe&&names.length>1){const div=document.createElement('div');div.className='sidebar-divider';list.appendChild(div);}
+  });
+}
+
+function renderSummary(){
+  const who=activeUser();
+  const data=loadWeek(currentMonday,who);
+  let done=0,total=0,subs=0;
+  for(let d=0;d<5;d++){
+    BLOCKS.forEach(b=>b.tasks.forEach((_,ti)=>{total++;if(data[checkKey(d,b.id,ti)])done++;}));
+    const dk=dayKey(d);if(data[dk+'_sub']==='yes')subs+=(data[dk+'_subrows']||[]).length;
+  }
+  const pct=total?Math.round((done/total)*100):0;
+  document.getElementById('summaryBar').innerHTML=`
+    <div class="summary-card highlight">
+      <div class="summary-card-label">${isReadOnly()?who+"'s":'Your'} week</div>
+      <div class="summary-card-val">${pct}%</div>
+      <div class="summary-card-sub">${done} of ${total} tasks</div>
+    </div>
+    <div class="summary-card">
+      <div class="summary-card-label">Tasks done</div>
+      <div class="summary-card-val">${done}</div>
+      <div class="summary-card-sub">this week</div>
+    </div>
+    <div class="summary-card">
+      <div class="summary-card-label">Remaining</div>
+      <div class="summary-card-val">${total-done}</div>
+      <div class="summary-card-sub">tasks left</div>
+    </div>
+    <div class="summary-card">
+      <div class="summary-card-label">Submissions</div>
+      <div class="summary-card-val">${subs}</div>
+      <div class="summary-card-sub">this week</div>
+    </div>
+  `;
+}
+
+function renderGrid(){
+  const grid=document.getElementById('weekGrid');grid.innerHTML='';
+  for(let d=0;d<5;d++){const date=addDays(currentMonday,d);grid.appendChild(buildDayCol(d,date));}
+}
+
+function buildDayCol(dayIdx,date){
+  const who=activeUser();
+  const data=loadWeek(currentMonday,who);
+  const col=document.createElement('div');
+  col.className='day-col';
+  if(isToday(date))col.classList.add('is-today');
+  else if(isFuture(date))col.classList.add('is-future');
+  if(isReadOnly())col.classList.add('readonly-mode');
+
+  let done=0,total=0,subs=0;
+  BLOCKS.forEach(b=>b.tasks.forEach((_,ti)=>{total++;if(data[checkKey(dayIdx,b.id,ti)])done++;}));
+  const dk=dayKey(dayIdx);
+  if(data[dk+'_sub']==='yes')subs=(data[dk+'_subrows']||[]).length;
+  const pct=total?Math.round((done/total)*100):0;
+
+  col.innerHTML=`
+    <div class="day-header">
+      <div class="day-name">${DAYS[dayIdx]}${isToday(date)?'<span class="today-chip">TODAY</span>':''}</div>
+      <div class="day-date">${MONTHS[date.getMonth()]} ${date.getDate()}</div>
+      <div class="day-meta">
+        <span class="day-tasks-count" id="dtc_${dayIdx}">&#9675; ${done}/${total}</span>
+        <span class="day-subs-count">&bull; ${subs} sub${subs!==1?'s':''}</span>
+        <div class="day-progress-bar"><div class="day-progress-fill" id="dpf_${dayIdx}" style="width:${pct}%"></div></div>
+        <span class="day-pct" id="dpct_${dayIdx}">${pct}%</span>
+      </div>
+    </div>
+  `;
+  BLOCKS.forEach(block=>col.appendChild(buildBlock(dayIdx,block,data)));
+  return col;
+}
+
+function buildBlock(dayIdx,block,data){
+  const ro=isReadOnly();
+  const div=document.createElement('div');div.className='block';
+  const done=block.tasks.filter((_,ti)=>data[checkKey(dayIdx,block.id,ti)]).length;
+  const total=block.tasks.length;
+  const openKey=`${dayIdx}_${block.id}_open`;
+  const isOpen=data[openKey]!==false;
+
+  div.innerHTML=`
+    <div class="block-header" data-day="${dayIdx}" data-block="${block.id}">
+      <div class="block-stripe" style="background:${block.color}"></div>
+      <div class="block-info">
+        <div class="block-time">${block.time}</div>
+        <div class="block-name">${block.name}</div>
+      </div>
+      <span class="block-badge" id="bb_${dayIdx}_${block.id}" style="background:${block.badgeBg};color:${block.badgeColor};border:1px solid ${block.badgeColor}33">${done}/${total}</span>
+      <span class="block-chevron ${isOpen?'open':''}">&#9660;</span>
+    </div>
+    <div class="block-tasks ${isOpen?'open':''}" id="bt_${dayIdx}_${block.id}"></div>
+  `;
+
+  const tasksDiv=div.querySelector('.block-tasks');
+  block.tasks.forEach((task,ti)=>{
+    const ck=checkKey(dayIdx,block.id,ti);
+    const checked=!!data[ck];
+    const item=document.createElement('div');item.className='task-item';
+    const cbId=`cb_${activeUser()}_${ck}`;
+    item.innerHTML=`<input type="checkbox" id="${cbId}" ${checked?'checked':''} ${ro?'disabled':''}><label for="${cbId}">${task}</label>`;
+    const cb=item.querySelector('input');
+    cb.style.setProperty('--cb-color',block.color);
+    if(!ro){
+      cb.addEventListener('change',e=>{
+        const d=loadWeek(currentMonday,currentUser.name);
+        d[ck]=e.target.checked;saveWeek(currentMonday,currentUser.name,d);
+        updateDayMeta(dayIdx);renderSummary();
+        const badge=document.getElementById(`bb_${dayIdx}_${block.id}`);
+        if(badge){const nd=block.tasks.filter((_,i)=>loadWeek(currentMonday,currentUser.name)[checkKey(dayIdx,block.id,i)]).length;badge.textContent=`${nd}/${block.tasks.length}`;}
+      });
+    }
+    tasksDiv.appendChild(item);
+  });
+
+  if(block.hasSubmission)tasksDiv.appendChild(buildSubmission(dayIdx,data,ro));
+
+  div.querySelector('.block-header').addEventListener('click',()=>{
+    const tasks=div.querySelector('.block-tasks');const chev=div.querySelector('.block-chevron');
+    const opening=!tasks.classList.contains('open');
+    tasks.classList.toggle('open',opening);chev.classList.toggle('open',opening);
+    if(!ro){const d=loadWeek(currentMonday,currentUser.name);d[openKey]=opening;saveWeek(currentMonday,currentUser.name,d);}
+  });
+  return div;
+}
+
+function buildSubmission(dayIdx,data,ro){
+  const dk=dayKey(dayIdx);
+  const subVal=data[dk+'_sub']||null;
+  const wrap=document.createElement('div');wrap.className='sub-wrap';
+
+  const hdr=document.createElement('div');hdr.className='sub-header-row';
+  hdr.innerHTML=`
+    <span class="sub-header-label">Submission</span>
+    <div class="sub-yn-toggle">
+      <button class="sub-yn-btn yes ${subVal==='yes'?'active':''}" data-val="yes" ${ro?'disabled':''}>YES</button>
+      <button class="sub-yn-btn no ${subVal==='no'||!subVal?'active':''}" data-val="no" ${ro?'disabled':''}>NO</button>
+    </div>
+  `;
+  wrap.appendChild(hdr);
+
+  const detail=document.createElement('div');
+  detail.style.display=subVal==='yes'?'block':'none';
+  wrap.appendChild(detail);
+
+  function refreshDetail(){
+    const d=ro?data:loadWeek(currentMonday,currentUser.name);
+    const rows=d[dk+'_subrows']||[];
+    detail.innerHTML='';
+    rows.forEach((row,ri)=>renderSubCard(row,ri,d));
+    if(!ro){
+      const addBtn=document.createElement('button');
+      addBtn.className='add-sub-btn';
+      addBtn.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Add submission`;
+      addBtn.onclick=()=>{
+        const d2=loadWeek(currentMonday,currentUser.name);
+        if(!d2[dk+'_subrows'])d2[dk+'_subrows']=[];
+        d2[dk+'_subrows'].push({vendor:'',phone:'',email:'',impl:'',client:'',stage:'None',status:'Pending',createdAt:Date.now()});
+        saveWeek(currentMonday,currentUser.name,d2);refreshDetail();
+      };
+      detail.appendChild(addBtn);
+    }else if(rows.length===0){
+      const empty=document.createElement('div');empty.className='no-data-state';
+      empty.textContent='No submissions logged yet.';detail.appendChild(empty);
+    }
+  }
+
+  function renderSubCard(row,ri,d){
+    const card=document.createElement('div');card.className='sub-card';
+    const timeText=followupText(row.createdAt);
+    const isOverdue=row.createdAt&&(Date.now()-row.createdAt)>86400000;
+    card.innerHTML=`
+      <div class="sub-card-top">
+        <div class="sub-followup">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span style="color:${isOverdue?'#FF7B7B':'#F5C842'}">${timeText}</span>
+        </div>
+        <button class="sub-trash" ${ro?'disabled':''} data-ri="${ri}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+        </button>
+      </div>
+      <div class="sub-grid">
+        <input class="sub-field" placeholder="Vendor" value="${row.vendor||''}" data-field="vendor" ${ro?'readonly':''}>
+        <input class="sub-field" placeholder="Phone" value="${row.phone||''}" data-field="phone" ${ro?'readonly':''}>
+        <input class="sub-field" placeholder="Email" value="${row.email||''}" data-field="email" ${ro?'readonly':''}>
+        <input class="sub-field" placeholder="Implementation" value="${row.impl||''}" data-field="impl" ${ro?'readonly':''}>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px">
+        <input class="sub-field" placeholder="Client" value="${row.client||''}" data-field="client" ${ro?'readonly':''}>
+        <div class="sub-status-wrap">
+          <select class="sub-status-select" data-field="status" ${ro?'disabled':''}>
+            ${STATUS_OPTIONS.map(s=>`<option ${row.status===s?'selected':''}>${s}</option>`).join('')}
+          </select>
+          <span class="sub-status-arrow">&#9660;</span>
+        </div>
+      </div>
+      <div class="sub-stage-row">
+        <span class="stage-label">Stage</span>
+        ${STAGES.map(s=>`<button class="stage-pill ${(row.stage||'None')===s?'active':''}" data-stage="${s}" ${ro?'disabled':''}>${s}</button>`).join('')}
+      </div>
+    `;
+    if(!ro){
+      card.querySelectorAll('[data-field]').forEach(el=>{
+        const ev=el.tagName==='SELECT'?'change':'input';
+        el.addEventListener(ev,()=>{
+          const d2=loadWeek(currentMonday,currentUser.name);
+          if(d2[dk+'_subrows']&&d2[dk+'_subrows'][ri])d2[dk+'_subrows'][ri][el.dataset.field]=el.value;
+          saveWeek(currentMonday,currentUser.name,d2);
+        });
+      });
+      card.querySelectorAll('.stage-pill').forEach(btn=>{
+        btn.addEventListener('click',()=>{
+          const d2=loadWeek(currentMonday,currentUser.name);
+          if(d2[dk+'_subrows']&&d2[dk+'_subrows'][ri])d2[dk+'_subrows'][ri].stage=btn.dataset.stage;
+          saveWeek(currentMonday,currentUser.name,d2);
+          card.querySelectorAll('.stage-pill').forEach(b=>b.classList.toggle('active',b.dataset.stage===btn.dataset.stage));
+        });
+      });
+      card.querySelector('.sub-trash').addEventListener('click',()=>{
+        const d2=loadWeek(currentMonday,currentUser.name);
+        if(d2[dk+'_subrows'])d2[dk+'_subrows'].splice(ri,1);
+        saveWeek(currentMonday,currentUser.name,d2);refreshDetail();
+      });
+    }
+    detail.appendChild(card);
+  }
+
+  if(!ro){
+    hdr.querySelectorAll('.sub-yn-btn').forEach(btn=>{
+      btn.addEventListener('click',()=>{
+        const val=btn.dataset.val;
+        const d=loadWeek(currentMonday,currentUser.name);
+        d[dk+'_sub']=val;
+        if(val==='yes'&&!(d[dk+'_subrows']||[]).length)
+          d[dk+'_subrows']=[{vendor:'',phone:'',email:'',impl:'',client:'',stage:'None',status:'Pending',createdAt:Date.now()}];
+        saveWeek(currentMonday,currentUser.name,d);
+        hdr.querySelectorAll('.sub-yn-btn').forEach(b=>b.classList.toggle('active',b.dataset.val===val));
+        detail.style.display=val==='yes'?'block':'none';
+        if(val==='yes')refreshDetail();
+        renderSummary();
+      });
+    });
+  }
+  if(subVal==='yes')refreshDetail();
+  return wrap;
+}
+
+function updateDayMeta(dayIdx){
+  const data=loadWeek(currentMonday,currentUser.name);
+  let done=0,total=0;
+  BLOCKS.forEach(b=>b.tasks.forEach((_,ti)=>{total++;if(data[checkKey(dayIdx,b.id,ti)])done++;}));
+  const pct=total?Math.round((done/total)*100):0;
+  const tc=document.getElementById(`dtc_${dayIdx}`);
+  const pf=document.getElementById(`dpf_${dayIdx}`);
+  const pp=document.getElementById(`dpct_${dayIdx}`);
+  if(tc)tc.innerHTML=`&#9675; ${done}/${total}`;
+  if(pf)pf.style.width=pct+'%';
+  if(pp)pp.textContent=pct+'%';
+}
+
+setupLogin();
+</script>
+</body>
+</html>
